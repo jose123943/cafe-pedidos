@@ -2,9 +2,9 @@
 
 ## Estado del sprint
 
-La versión candidata reúne R4, R5, R6 y las pruebas de integración de QA. La suite pasó 34 pruebas en GitHub Actions y volvió a pasar en local tras el ajuste de QA. [Código completo de la candidata](https://github.com/jose123943/cafe-pedidos/tree/integracion/entrega-candidata) · [PR de validación #8](https://github.com/jose123943/cafe-pedidos/pull/8)
+R4, R5, R6 y las pruebas de QA quedaron en `main`. El CD final pasó 34 pruebas y Render verificó el commit `53b0d92`, que coincide con la etiqueta `v1.1.0`. [Pruebas del CD final](https://github.com/jose123943/cafe-pedidos/actions/runs/46172646206/job/141064276804) · [Commit publicado](https://cafe-pedidos-ltpz.onrender.com/info)
 
-R4 y R5 están integradas y desplegadas en Render en `c5a3327`. R6 se actualizó con ambas historias, pasó 26 pruebas y tiene una solicitud de revisión para Endy. Quedan por integrar R6 y QA y verificar el despliegue completo. [R4 · PR #11](https://github.com/jose123943/cafe-pedidos/pull/11) · [R5 · PR #10](https://github.com/jose123943/cafe-pedidos/pull/10) · [R6 · PR #5](https://github.com/jose123943/cafe-pedidos/pull/5) · [QA · PR #7](https://github.com/jose123943/cafe-pedidos/pull/7)
+Los Issues #2, #3, #4 y #6 quedaron cerrados con sus PR revisados e integrados. [R4 · PR #11](https://github.com/jose123943/cafe-pedidos/pull/11) · [R5 · PR #10](https://github.com/jose123943/cafe-pedidos/pull/10) · [R6 · PR #5](https://github.com/jose123943/cafe-pedidos/pull/5) · [QA · PR #7](https://github.com/jose123943/cafe-pedidos/pull/7)
 
 ## Integrantes
 
@@ -19,15 +19,17 @@ R4 y R5 están integradas y desplegadas en Render en `c5a3327`. R6 se actualizó
 
 - **Repositorio público de GitHub** · [jose123943/cafe-pedidos](https://github.com/jose123943/cafe-pedidos)
 - **Swagger de la API** · [Abrir `/docs` en Render](https://cafe-pedidos-ltpz.onrender.com/docs)
-- **Etiqueta `v1.1.0`** · Pendiente del despliegue final.
+- **Etiqueta de la versión entregada** · [v1.1.0](https://github.com/jose123943/cafe-pedidos/tree/v1.1.0)
 
 ## Capturas de GitHub Actions
 
 ### Último despliegue CD exitoso
 
-El CD de R5 publicó `c5a3327` en Render. La API devolvió 35.000 COP con `CAFE10` sobre 50.000 COP, total cero sobre 9.500 COP y HTTP 400 con un cupón inválido. [Resumen de CD](https://github.com/jose123943/cafe-pedidos/actions/runs/46169557746) · [Prueba de humo](https://github.com/jose123943/cafe-pedidos/actions/runs/46169557746/job/141054706476)
+El CD final desplegó R4, R5, R6 y QA en Render. La prueba de humo comprobó `53b0d92` y el estado `UP`. [Resumen de CD](https://github.com/jose123943/cafe-pedidos/actions/runs/46172646206) · [Prueba de humo](https://github.com/jose123943/cafe-pedidos/actions/runs/46172646206/job/141064370263)
 
-![Captura de GitHub Actions con el CD de R5 en verde](docs/evidencias/cd-r5-verde.png)
+![Captura de GitHub Actions con el CD del sprint completo en verde](docs/evidencias/cd-final-verde.png)
+
+En la API publicada se comprobó el precio del día en Bogotá, el cupón `CAFE10` y el límite por producto. El café de la casa costó 32.000 COP el día de la verificación y la prueba con fecha fija del martes confirmó 16.000 COP. El cupón dejó un pedido de 50.000 COP en 35.000 COP y otro de 9.500 COP en cero. Un pedido de diez tintos y un pandebono totalizó 33.500 COP. Once tintos y el cupón inválido devolvieron HTTP 400. [Swagger](https://cafe-pedidos-ltpz.onrender.com/docs)
 
 ### PR bloqueado por pruebas fallidas
 

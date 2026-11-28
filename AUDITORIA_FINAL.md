@@ -60,12 +60,12 @@ Tras integrar R4 y R5, se actualizó R6 con el `main` de GitHub. Git marcó de n
 
 ## Verificación del pipeline y del contenedor
 
-| Área | Resultado comprobado en local | Pendiente en la plataforma |
+| Área | Resultado comprobado en local | Resultado en GitHub y Render |
 | --- | --- | --- |
-| CI | Configurado para PR hacia `main`, job `Pruebas`, dependencias de desarrollo y reporte JUnit con `always()`. La suite devolvió código 1 en las ejecuciones rojas y 0 en las verdes. | `main` exige `Pruebas` en verde y una aprobación. Hay que volver a ejecutar las pruebas al actualizar las ramas con los merges anteriores. |
-| CD | Trigger de push a `main`, reutilización de CI con `needs: pruebas` y despliegue con `GITHUB_SHA`. Se comprobó el POST con un hook local emulado, el rechazo de un SHA distinto y el reintento tras recibir HTTP 503 en un arranque en frío emulado. | GitHub Actions desplegó la preparación con el secreto y la variable configurados. Queda verificar el SHA del sprint completo en Render. |
-| Docker | `docker build --check .` sin advertencias y `docker build --tag cafe-pedidos:sprint-local .` exitoso. La API respondió en 8000 y con `PORT=9876`. Se comprobó el UID 10001 y la imagen sin pytest ni la carpeta `tests/`. | Construir desde el Git SHA en el Web Service de Render. |
-| API en contenedor | `/health`, `/info`, `/api/menu`, `/docs` y el parámetro opcional `cupon` en OpenAPI. Se comprobó el precio del día de Bogotá, un pedido de 50.000 COP con cupón y los HTTP 400 por cupón o cantidad inválidos. | Ejecutar la demo y guardar evidencias desde `/docs` en producción. |
+| CI | Configurado para PR hacia `main`, job `Pruebas`, dependencias de desarrollo y reporte JUnit con `always()`. La suite devolvió código 1 en las ejecuciones rojas y 0 en las verdes. | `main` exige `Pruebas` en verde y una aprobación. El CD final registró 34 pruebas correctas. [Pruebas](https://github.com/jose123943/cafe-pedidos/actions/runs/46172646206/job/141064276804) |
+| CD | Trigger de push a `main`, reutilización de CI con `needs: pruebas` y despliegue con `GITHUB_SHA`. Se comprobó el POST con un hook local emulado, el rechazo de un SHA distinto y el reintento tras recibir HTTP 503 en un arranque en frío emulado. | GitHub Actions desplegó el sprint completo en `53b0d92`. Render devolvió `UP` y ese SHA. [CD](https://github.com/jose123943/cafe-pedidos/actions/runs/46172646206) |
+| Docker | `docker build --check .` sin advertencias y `docker build --tag cafe-pedidos:sprint-local .` exitoso. La API respondió en 8000 y con `PORT=9876`. Se comprobó el UID 10001 y la imagen sin pytest ni la carpeta `tests/`. | Render publicó el Git SHA del merge de QA. [Prueba de humo](https://github.com/jose123943/cafe-pedidos/actions/runs/46172646206/job/141064370263) |
+| API en contenedor | `/health`, `/info`, `/api/menu`, `/docs` y el parámetro opcional `cupon` en OpenAPI. Se comprobó el precio del día de Bogotá, un pedido de 50.000 COP con cupón y los HTTP 400 por cupón o cantidad inválidos. | Se verificaron Swagger y OpenAPI en producción y se ejecutaron los casos HTTP de las tres historias. [Swagger](https://cafe-pedidos-ltpz.onrender.com/docs) |
 | Seguridad | Token de Actions con `contents: read`, checkout sin persistencia de credenciales y hook mediante secreto. `pip check` pasó y `pip-audit -r requirements.txt` no reportó vulnerabilidades conocidas en las dependencias de producción analizadas. | El hook y `APP_URL` se guardaron en la configuración de GitHub Actions. |
 
 `actionlint` 1.7.12 encuentra una única discrepancia de sintaxis porque su esquema aún no conoce `concurrency.queue`. Se comprobó `queue: max` con el esquema actualizado y la documentación de GitHub, y se ejecutó `actionlint` con esa excepción puntual. `bash -n` validó ambos pasos de despliegue. El smoke ejecutado en local verificó `/info`, `/health` y `/api/menu` con el SHA `b1f60599507237d85c8808b94f54d84f0096bad2` configurado en el contenedor. La prueba negativa usó un plazo de 3 segundos. El workflow usa 10 minutos. Los resultados están en `reportes/docker-y-cd-local.txt`, `reportes/pytest-linux.txt`, `reportes/pip-audit.txt` y `reportes/workflows-actionlint.txt` en la copia local. [Concurrencia en GitHub Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)
@@ -74,12 +74,12 @@ Tras integrar R4 y R5, se actualizó R6 con el `main` de GitHub. Git marcó de n
 
 La rama `integracion/entrega-candidata` conserva las tres historias y QA del ensayo con las ramas publicadas, más las capturas y la documentación reciente. Pasaron 34 pruebas en local y en GitHub Actions en `a54c24e`. El código, las pruebas y la configuración Docker coinciden con el ensayo que pasó en Windows y Linux. [Candidata](https://github.com/jose123943/cafe-pedidos/tree/integracion/entrega-candidata) · [PR de validación #8](https://github.com/jose123943/cafe-pedidos/pull/8) · [Comprobaciones de CI](https://github.com/jose123943/cafe-pedidos/actions/runs/46164064216/job/141037575970) · [Resolución del conflicto](https://github.com/jose123943/cafe-pedidos/commit/36f1e3ab70d702b7fb749d13d844926577f0610c)
 
-| Criterio grupal | Evidencia actual | Para completar el criterio |
-| --- | --- | --- |
-| Historias funcionando · 5 puntos | R4, R5 y R6 comprobadas en pruebas y en Docker local. | Verificar las tres historias en la API publicada. |
-| Pruebas · 5 puntos | Pruebas por criterio, valores límite, fechas fijas y cobertura HTTP por historia. | Guardar el resultado de GitHub Actions en el commit integrado. |
-| Pipeline · 5 puntos | `main` protegida y CD de preparación verificado en Render. | Integrar por PR y guardar el CD exitoso del sprint completo. |
-| Proceso de equipo · 5 puntos | Issues y PR abiertos, historial `test` antes de `feat` y un conflicto real resuelto en el ensayo local. | Obtener revisiones con comentarios y cerrar la retrospectiva. |
+| Criterio grupal | Evidencia del sprint |
+| --- | --- |
+| Historias funcionando · 5 puntos | R4, R5 y R6 verificadas en el commit publicado. [Swagger](https://cafe-pedidos-ltpz.onrender.com/docs) |
+| Pruebas · 5 puntos | Pruebas por criterio, valores límite, fechas fijas y cobertura HTTP por historia. Pasaron 34 en el CD final. [Informe de Actions](https://github.com/jose123943/cafe-pedidos/actions/runs/46172646206/job/141064276804) |
+| Pipeline · 5 puntos | `main` protegida, integración por PR y despliegue automático verificado en Render. [CD final](https://github.com/jose123943/cafe-pedidos/actions/runs/46172646206) |
+| Proceso de equipo · 5 puntos | PR con revisión y comentario, commits de pruebas antes de la implementación, conflicto resuelto en R6 y retrospectiva. [Resolución](https://github.com/jose123943/cafe-pedidos/commit/2220db894622db47312d20ec8cfd22d1f7e304e6) · [Retrospectiva](ENTREGA_MOODLE.md#retrospectiva) |
 
 Cada integrante acredita 3 puntos con un PR propio integrado y 2 con una revisión con comentario en el PR de otra persona. Otra persona integra el PR. Las responsabilidades iniciales fueron R4 para Luis, R5 para Endy, R6 y CI/CD para José, y pruebas HTTP y demo para Alex.
 
@@ -89,11 +89,13 @@ El 28 de noviembre, Luis abrió el PR #11 de R4 tras cerrar el #9. José registr
 
 En el PR de QA se documentó la comprobación del máximo por producto en un pedido mixto. La prueba ampliada detectó en local un tope incorrecto aplicado al pedido entero. En la versión candidata, el pedido de diez tintos y un pandebono pasó junto con las 33 pruebas restantes. [Revisión](https://github.com/jose123943/cafe-pedidos/pull/7#pullrequestreview-6099133455) · [Ajuste](https://github.com/jose123943/cafe-pedidos/commit/cd47e2fea622bed5dfd50b5d3b162c01aa509c45)
 
-| Historia | Estado de GitHub | Acción pendiente |
-| --- | --- | --- |
-| R4 | PR #11 de Luis, con 15 pruebas correctas, integrado y desplegado en Render en `8adf84b`. [PR de R4](https://github.com/jose123943/cafe-pedidos/pull/11) · [CD](https://github.com/jose123943/cafe-pedidos/actions/runs/46167296111) | Verificar la regla junto con R5 y R6 en la demo final. |
-| R5 | Luis aprobó y fusionó el PR #10 tras 21 pruebas correctas. Render verificó el commit `c5a3327`. [PR de R5](https://github.com/jose123943/cafe-pedidos/pull/10) · [CD](https://github.com/jose123943/cafe-pedidos/actions/runs/46169557746) | Comprobar el cupón junto con R4 y R6 en la demo final. |
-| R6 | El PR #5 se actualizó con R4 y R5 y pasó 26 pruebas. [PR de R6](https://github.com/jose123943/cafe-pedidos/pull/5) · [CI](https://github.com/jose123943/cafe-pedidos/actions/runs/46169876946/job/141055661577) | Endy recibió la solicitud de revisión. Queda aprobar e integrar el PR. |
-| QA | Alex abrió el Issue #6 y el PR #7, que incluye `Closes #6` y la prueba ampliada de R6. [PR de QA](https://github.com/jose123943/cafe-pedidos/pull/7) | Actualizar la rama tras las historias, verificar CI y obtener la aprobación. |
+| Historia | Estado de GitHub |
+| --- | --- |
+| R4 | PR #11 de Luis, con 15 pruebas correctas, integrado y desplegado en Render en `8adf84b`. [PR de R4](https://github.com/jose123943/cafe-pedidos/pull/11) · [CD](https://github.com/jose123943/cafe-pedidos/actions/runs/46167296111) |
+| R5 | Luis aprobó y fusionó el PR #10 tras 21 pruebas correctas. Render verificó el commit `c5a3327`. [PR de R5](https://github.com/jose123943/cafe-pedidos/pull/10) · [CD](https://github.com/jose123943/cafe-pedidos/actions/runs/46169557746) |
+| R6 | Endy comentó, aprobó y fusionó el PR #5 tras 26 pruebas correctas. Render verificó el límite por producto en `f7c97fe`. [PR de R6](https://github.com/jose123943/cafe-pedidos/pull/5) · [CD](https://github.com/jose123943/cafe-pedidos/actions/runs/46172305294) |
+| QA | Alex abrió el PR #7. El integrador lo revisó con Codex y lo fusionó tras las 34 pruebas correctas. El CD final publicó `53b0d92`. [PR de QA](https://github.com/jose123943/cafe-pedidos/pull/7) · [CD](https://github.com/jose123943/cafe-pedidos/actions/runs/46172646206) |
 
-Quedan pendientes la revisión e integración de R6 y QA, la captura del CD del sprint completo, el tag `v1.1.0` y la entrega en Moodle. Los pasos de publicación están en [README.md](README.md) y la evidencia actual en [ENTREGA_MOODLE.md](ENTREGA_MOODLE.md).
+Los Issues #2, #3, #4 y #6 quedaron cerrados. La etiqueta `v1.1.0` apunta al mismo commit que verificó Render. El documento de entrega contiene las capturas y la retrospectiva. [Etiqueta](https://github.com/jose123943/cafe-pedidos/tree/v1.1.0) · [Documento de entrega](ENTREGA_MOODLE.md)
+
+Para la evaluación individual, en GitHub queda por acreditar un PR propio integrado de Endy y una revisión con comentario de Alex en el PR de otro integrante.
